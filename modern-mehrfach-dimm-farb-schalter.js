@@ -916,10 +916,14 @@ class ModernMehrfachDimmFarbSchalter extends HTMLElement {
         }
 
         .color-row {
-          display: flex;
+          display: none;
           align-items: center;
           gap: 6px;
           flex-wrap: wrap;
+        }
+
+        .dim-tile.color-open .color-row {
+          display: flex;
         }
 
         .color-swatch {
@@ -1293,11 +1297,24 @@ class ModernMehrfachDimmFarbSchalter extends HTMLElement {
       });
     });
 
+    this.shadowRoot.querySelectorAll('.tile-head').forEach((head) => {
+      head.addEventListener('click', (ev) => {
+        if (ev.target.closest('.tile-icon-btn')) return;
+        const tile = head.closest('.dim-tile');
+        if (!tile) return;
+        const wasOpen = tile.classList.contains('color-open');
+        this.shadowRoot.querySelectorAll('.dim-tile.color-open').forEach((t) => t.classList.remove('color-open'));
+        if (!wasOpen) tile.classList.add('color-open');
+      });
+    });
+
     this.shadowRoot.querySelectorAll('.color-swatch').forEach((sw) => {
       sw.addEventListener('click', () => {
         const key = sw.getAttribute('data-key');
         const rgb = sw.getAttribute('data-rgb').split(',').map((n) => Number(n));
         this._sendColor(this._getTargetIds(key), rgb);
+        const tile = sw.closest('.dim-tile');
+        if (tile) tile.classList.remove('color-open');
       });
     });
 
